@@ -1,8 +1,10 @@
 <?php
-include 'db.php';
+// 1. Start the session and connect to DB
+include 'db.php'; 
 
-// 1. Check if user is logged in
+// 2. Check if the session pass is actually there
 if(!isset($_SESSION['user_id'])) {
+    // If no pass, THEN we go to login
     header("Location: login.php");
     exit();
 }
@@ -10,14 +12,14 @@ if(!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 $event_id = $_GET['id'];
 
-// 2. Insert into registrations table
+// 3. Perform the join
 $sql = "INSERT INTO registrations (student_id, event_id) VALUES ('$user_id', '$event_id')";
 
 if(mysqli_query($conn, $sql)) {
-    // 3. The JavaScript Alert
+    // 4. Alert the user and send them to the DASHBOARD, not the landing page
     echo "<script>
-            alert('Registration Successful!');
-            window.location.href='index.php';
+            alert('Event Joined Successfully!');
+            window.location.href='dashboard.php'; 
           </script>";
 } else {
     echo "Error: " . mysqli_error($conn);
