@@ -1,24 +1,45 @@
-<?php include 'db.php'; 
-if(isset($_POST['login'])){
-    $email = mysqli_real_escape_string($conn, $_POST['email']);
-    $password = $_POST['pass'];
-    $res = mysqli_query($conn, "SELECT * FROM users WHERE email='$email' AND password='$password'");
-    if($user = mysqli_fetch_assoc($res)){
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['user_name'] = $user['name'];
-        header("Location: index.php");
-    } else { echo "<p class='text-danger text-center'>Login Failed</p>"; }
-}
-?>
+<?php include 'db.php'; ?>
 <!DOCTYPE html>
 <html>
-<head><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"></head>
+<head>
+    <title>Login | Event Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
 <body class="bg-light d-flex align-items-center vh-100">
-    <form method="POST" class="card p-4 mx-auto shadow" style="width: 350px;">
-        <h4 class="text-center">Login</h4>
-        <input type="email" name="email" class="form-control mb-3" placeholder="Email" required>
-        <input type="password" name="pass" class="form-control mb-3" placeholder="Password" required>
-        <button name="login" class="btn btn-success w-100">Login</button>
-    </form>
+    <div class="card shadow mx-auto" style="width: 400px; border-radius: 15px;">
+        <div class="card-body p-5">
+            <?php 
+                // Detect if admin login is requested via URL
+                $isAdmin = (isset($_GET['type']) && $_GET['type'] == 'admin'); 
+            ?>
+            
+            <h3 class="text-center mb-4"><?php echo $isAdmin ? 'Admin Login' : 'Student Login'; ?></h3>
+            
+            <form method="POST" action="login_process.php">
+                <div class="mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" name="login" class="btn <?php echo $isAdmin ? 'btn-dark' : 'btn-primary'; ?> w-100 py-2">
+                    Login as <?php echo $isAdmin ? 'Admin' : 'Student'; ?>
+                </button>
+            </form>
+
+            <hr class="my-4">
+            
+            <div class="text-center">
+                <?php if($isAdmin): ?>
+                    <a href="login.php" class="small text-decoration-none text-muted">Not an Admin? Student Login</a>
+                <?php else: ?>
+                    <a href="signup.php" class="small text-decoration-none">Don't have an account? Sign up</a><br>
+                    <a href="login.php?type=admin" class="small text-danger text-decoration-none mt-2 d-inline-block">Switch to Admin Login</a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
